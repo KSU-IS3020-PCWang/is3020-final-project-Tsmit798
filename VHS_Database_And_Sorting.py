@@ -1,3 +1,5 @@
+from random import choice
+
 movies = {"title": ["Back to the future","Silence of the lambs", "Friday the 13th", "The iron giant","Friday the 13th"], "year": [1985,1991,1981,1997,2009], "genre": ["Science fiction","Horror","Horror","Drama","Horror"],
           }
 genres = ["Science fiction", "Horror", "Cult", "Drama"]
@@ -6,6 +8,7 @@ genres = ["Science fiction", "Horror", "Cult", "Drama"]
 #that needs to be edited. If the add tape function allowed you to add any specific genre before adding it to the genre list, it would become unmanageable quickly.
 #Figuring out and limiting your genres will make having them represented on your physical shelves feasible.
 def add_tape():
+    """Adds a tape to the database"""
     print("What tape do you want to add? Enter title, genre, and release year.")
     title = input("Enter title:").capitalize()       #Asking for each required input of the dictionary entry
     genre = input("Enter genre:").capitalize()
@@ -17,7 +20,7 @@ def add_tape():
         restart = input("Press enter to restart entry:")
         if restart == "":
             add_tape()
-
+        return
     already_in_list = False                                    #This section gets the number of dictionary entries and
     number_of_movie_entries = len(movies["title"])             #loops through it that amount of times to look for an
     for entry in range(number_of_movie_entries):               #instance where both the title and year of the same index number
@@ -29,6 +32,7 @@ def add_tape():
         restart = input("Press enter to restart entry:")
         if restart == "":
             add_tape()
+        return
     elif already_in_list == True:
         print("Film already in list. Enter another movie")  #Prevents entry from being made if already_in_list became True earlier
         restart = input("Press enter to restart entry:")
@@ -44,6 +48,7 @@ def add_tape():
         input("Press enter to return to menu")
 
 def remove_tape():
+    """Removes a tape from the database"""
     print("What tape would you like to delete from the database? Enter a valid title and release year.")
     title = input("Enter title:").capitalize()    #Asks for input of only title and year because genre isn't necessary to identify entries
     year = ""
@@ -54,7 +59,7 @@ def remove_tape():
         restart = input("Press enter to restart entry:")
         if restart == "":
             remove_tape()
-
+        return
     number_of_movie_entries = len(movies["title"])
     index_num = 0
     film_found = False
@@ -64,17 +69,19 @@ def remove_tape():
           movies["year"].pop(index_num)                                #value of index_num to remove title, year, and genre from that slot.
           movies["genre"].pop(index_num)
           print("Film successfully removed from the database!")
-          film_found = True     #Once a matching entry is found, it updates film_found to true so that the next
+          film_found = True
+          break                  #Once a matching entry is found, it updates film_found to true so that the next
         index_num += 1   #if statement doesn't execute.
-        break         #I had to include a break here, or else there'd be a index out of bounds error since using the pop function makes the
+                        #I had to include a break here, or else there'd be a index out of bounds error since using the pop function makes the
     if not film_found: #number of entries in the list different than in number_of_movie_entries
         print("Film not in list. Enter another tape to remove.") #If found_film stays false, it restarts remove_tape()
         restart = input("Press enter to restart entry:")
         if restart == "":
             remove_tape()
-
+        return
     input("Press enter to return to menu")
 def search_by_title():
+    """Tells the user if a specific tape is in the database already"""
     print("Enter a title and release year to check if it is already in the database.")
     title = input("Enter title:").capitalize()
     year = ""
@@ -85,6 +92,7 @@ def search_by_title():
         restart = input("Press enter to restart entry:")
         if restart == "":
             search_by_title()
+        return
     in_database = False
     number_of_movie_entries = len(movies["title"])
     for entry in range(number_of_movie_entries):
@@ -96,6 +104,7 @@ def search_by_title():
         print("This title is not yet in the database, feel free to add it.") #If after iterating through all of entries in_database is still false,
         input("Press enter to return to menu")                               #that means that an entry with a title and year matching what was input was not found.
 def display_entire_collection():
+    """Displays entire collection separated by genre"""
     number_of_movie_entries = len(movies["title"])
     listed_by_genre = {}
     #Before displaying the list, I need to sort it alphabetically and by genre. The issue with sorting the movies dictionary by title is that
@@ -117,6 +126,7 @@ def display_entire_collection():
 
     input("Press enter to return to menu")
 def display_genre_and_year():
+    """Allows you to see all films in a specified year in a specified genre or a list of films in a genre alphabetically sorted"""
     display_genre = input("Enter a genre to display all tapes in:").capitalize() #First, input a genre in the list to display
     single_genre_alph = [] #This will be a list of all films in a genre sorted alphabetically
     films_in_one_year = [] #This will be a list of all films in a genre that share the same release year.
@@ -125,6 +135,7 @@ def display_genre_and_year():
     if display_genre not in genres:
         print("Genre not in database, please enter another one.") #This first section will catch if the entered genre is in the list
         display_genre_and_year()
+        return
     else:
         choice = ""
         try:
@@ -132,7 +143,7 @@ def display_genre_and_year():
         except ValueError:                                                                                    #the user chooses between 0 and 1 (alphabetical or year), and it checks for a valid int.
             print("Invalid option. Please enter either 0 for alphabetical sorting or 1 for sorting by year:")
             display_genre_and_year()
-
+            return
         if choice == 0:
             for entry in range(number_of_movie_entries): #If they choose 0, the movies database is iterated and each entry in that genre
                 if movies["genre"][entry] == display_genre: #is appended to the singe_genre_alph list as one entry separated by a comma.
@@ -142,7 +153,7 @@ def display_genre_and_year():
         print(f"------{display_genre}------") #I add the genre name here with some additional dashes just so it stands out from each entry better.
         for title_year in single_genre_alph: #Finally, this for loop goes through the list and prints one entry per line.
             print(title_year)
-
+        valid_year = False
         if choice == 1:
             display_year = ""
             try:
@@ -150,34 +161,44 @@ def display_genre_and_year():
             except ValueError:
                 print("Invalid option. Please enter a valid numerical year.") #Checks for valid int display year
             for entry in range(number_of_movie_entries): #
-                if movies["year"][entry] == display_year:
-                    films_in_one_year.append(movies["title"][entry])  #Essentially the same as the previous option, but not it's searching for all instances
-            films_in_one_year.sort()        #of the entered year and only listing the title.
-            print(f"--All-{display_genre}-films-from-{display_year}--")#I included the searched genre and year here since listing the year
-            for entry in films_in_one_year:   #along side each movie title would be redundant.
-                print(entry)
+                if movies["year"][entry] == display_year and movies["genre"][entry] == display_genre:
+                    films_in_one_year.append(movies["title"][entry])
+                    valid_year = True
+            if valid_year:                                       #Essentially the same as the previous option, but it's searching for all instances
+                films_in_one_year.sort()                                   #of the entered year and genre and only listing the title.
+                print(f"--All-{display_genre}-films-from-{display_year}--")#I included the searched genre and year here since listing the year
+                for entry in films_in_one_year:   #along side each movie title would be redundant.
+                    print(entry)
+            else:
+                input("No movies of that year exist. Press enter to try again.")
+                display_genre_and_year()
+                return
         input("Press enter to return to menu")
 def display_genres():
+    """Displays list of genres"""
     print("------Genres------") #I originally was not going to include this function since the information can be gained from the "display collection" function,
     genres.sort()      #but upon considering how important genre choices are to this working well I added it on so you can get a sorted look at
     for genre in genres: #all genres. I use .sort to begin with, then a for loop to print the genres list line by line.
         print(genre)
     input("Press enter to return to menu")
 def add_genre():
+    """Adds new genre to the database"""
     new_genre = input("Enter a new genre to the database:").capitalize()
     number_of_genres = len(genres) #Length of the genres list this time instead of movie entries.
     for entry in range(number_of_genres):
         if genres[entry] == new_genre:
-            "Genre is already in the database. Enter a different one." #Iterates genres to see if the proposed genre already exists.
+            print("Genre is already in the database. Enter a different one.") #Iterates genres to see if the proposed genre already exists.
             restart = input("Press enter to restart entry:")
             if restart == "":
                 add_genre()
+            return
     genres.append(new_genre) #Since genres can be any valid string, I can simply append it to the end of the list after checking if it already exists.
     print("New genre successfully added to the database!")
     input("Press enter to return to menu")
 
 def remove_genre():
-    minus_genre = input("Enter a genre to remove from the database:").capitalize()
+    """Removes a genre from the database"""
+    minus_genre = input("Enter a genre to remove from the database (note:all existing films in this genre will be deleted):").capitalize()
     genre_valid = False
     number_of_genres = len(genres)
     film_index = 0
@@ -197,9 +218,12 @@ def remove_genre():
             break #Similar to last time, the break here prevents an out of bounds error
     if genre_valid == False:
         print("Genre could not be removed as it is not in the database.")
-        input("Press enter to return to menu")
+        input("Press enter to retry")
+        remove_genre()
+        return
 
 def save_database():
+    """Saves movies dictionary and genres list to movies.csv and genres.csv respectively"""
     import csv
     titles = [] #Here I separate the lists inside the movies dictionary to standalone lists.
     years = []
@@ -229,6 +253,7 @@ def save_database():
     input("Press enter to return to menu")
 
 def load_database():
+    """Loads movies.csv and genres.csv into the movies dictionary and genres list"""
     import csv
     for key in movies:     #To avoid deleting the keys used in my movies dictionary, I iterated through each one to
         movies[key] = [] #set it blank.
@@ -236,8 +261,10 @@ def load_database():
         reader = csv.DictReader(opened_file) #This part uses dict reader to go through every row to pick out every key entry
         for row in reader: #and add it into each key in the movies dictionary.
             for key in movies:
-                movies[key].append(row[key])
-
+                if key == "year":
+                    movies[key].append(int(row[key]))
+                else:
+                    movies[key].append(row[key])
     genres.clear() #Like movies, I first clear genres.
     with open("genres.csv", "r", newline="") as opened_file:
         reader = csv.reader(opened_file) #Since the genres are separated by line, I used .append(row[0] to read in the first
@@ -247,7 +274,10 @@ def load_database():
     print("Previous database successfully loaded in!")
     input("Press enter to return to menu")
 def quit():
+    """Closes the program"""
     print("Thank you for using this app! Goodbye!") #quit just uses printed message.
+
+
 #Below is the main menu of the application. I tried to keep each entry short but descriptive so that it's clear what each one does
 #without being difficult to understand. In total I found that having these 11 functions is about the perfect number for the
 #scope of this project. I believe that "Display all genres" and "quit" are the only ones I didn't mention on the proposal.
